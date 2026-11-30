@@ -28,8 +28,9 @@ function createState() {
 let state = createState();
 
 function updateCamera() {
-  state.camera.x = clamp(state.player.x - VIEW.width / 2, 0, WORLD.width - VIEW.width);
-  state.camera.y = clamp(state.player.y - VIEW.height / 2, 0, WORLD.height - VIEW.height);
+  const off = state.camOffset || { x: 0, y: 0 };
+  state.camera.x = clamp(state.player.x - VIEW.width / 2 + off.x, 0, WORLD.width - VIEW.width);
+  state.camera.y = clamp(state.player.y - VIEW.height / 2 + off.y, 0, WORLD.height - VIEW.height);
   state.mouse.worldX = state.camera.x + state.mouse.x;
   state.mouse.worldY = state.camera.y + state.mouse.y;
 }
@@ -46,15 +47,17 @@ function setupShot(name) {
   state.player.health = 88; state.player.hunger = 64; state.player.stamina = 76; state.player.swing = 0.12;
   state.mouse.x = 760; state.mouse.y = 330;
   if (name === 'cover') {
+    state.camOffset = { x: -80, y: 46 };
     state.timeOfDay = 0.43; state.message = 'Camp ready. Keep the fire between you and the trees.';
     addStructure('campfire', 92, 58); addStructure('wall', 186, -34); addStructure('wall', 186, 16); addStructure('torch', -112, 82);
     spawnEnemy(state, 'thornmaw', state.player.x + 118, state.player.y - 20);
     state.enemies[0].hp = 44; state.player.aim = Math.atan2(-20, 118);
     for (let i = 0; i < 8; i++) state.particles.push({ x: state.player.x + 104 + i * 3, y: state.player.y - 24 + (i % 3) * 7, vx: 18 + i * 4, vy: -8 + i, life: 0.7, kind: 'hit' });
-    state.floaters.push({ x: state.player.x + 96, y: state.player.y - 58, text: '+3 Wood', color: '#ffd9a0', life: 1, maxLife: 1 });
-    state.floaters.push({ x: state.player.x + 122, y: state.player.y - 66, text: '-34', color: '#ffd166', life: 1, maxLife: 1 });
+    state.floaters.push({ x: state.player.x + 30, y: state.player.y - 88, text: '+3 Wood', color: '#ffd9a0', life: 1, maxLife: 1 });
+    state.floaters.push({ x: state.player.x + 158, y: state.player.y - 44, text: '-34', color: '#ffd166', life: 1, maxLife: 1 });
   } else if (name === 'gather') {
-    state.player.x = state.world.spawn.x - 300; state.player.y = state.world.spawn.y + 190;
+    state.camOffset = { x: 70, y: -36 };
+    state.player.x = state.world.pond.x - 470; state.player.y = state.world.pond.y + 250;
     state.inventory = { wood: 9, stone: 4, berry: 7, fiber: 6, axe: true, spear: true };
     state.stats = { gathered: 19, built: 0, crafted: 2, repelled: 0 };
     state.timeOfDay = 0.72; state.message = 'Dusk: finish the wall, then eat before dark.';
@@ -64,6 +67,7 @@ function setupShot(name) {
     state.floaters.push({ x: state.player.x + 172, y: state.player.y - 142, text: '+2 Berries', color: '#ffb3c2', life: 1, maxLife: 1 });
     state.floaters.push({ x: state.player.x - 74, y: state.player.y - 54, text: '+2 Wood', color: '#ffd9a0', life: 1, maxLife: 1 });
   } else if (name === 'night') {
+    state.camOffset = { x: -46, y: -54 };
     state.inventory = { wood: 2, stone: 1, berry: 1, fiber: 0, axe: true, spear: true };
     state.stats = { gathered: 29, built: 0, crafted: 2, repelled: 5 };
     state.timeOfDay = 0.94; state.player.health = 58; state.player.hunger = 24; state.message = 'Night: stay in the firelight and strike at the edge.';
@@ -75,6 +79,7 @@ function setupShot(name) {
     for (let i = 0; i < 9; i++) state.particles.push({ x: state.player.x + 98 + i * 3, y: state.player.y - 14 + (i % 3) * 7, vx: 20 + i * 4, vy: -9 + i, life: 0.7, kind: 'hit' });
     state.floaters.push({ x: state.player.x + 116, y: state.player.y - 56, text: '-34', color: '#ffd166', life: 1, maxLife: 1 });
   } else if (name === 'dawn') {
+    state.camOffset = { x: 64, y: 58 };
     state.player.x = state.world.spawn.x + 210; state.player.y = state.world.spawn.y + 130;
     state.inventory = { wood: 5, stone: 2, berry: 3, fiber: 4, axe: true, spear: true };
     state.stats = { gathered: 36, built: 0, crafted: 2, repelled: 8 };
