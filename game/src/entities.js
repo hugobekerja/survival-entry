@@ -50,8 +50,10 @@ export function attack(state) {
     const facing = Math.abs(Math.atan2(Math.sin(angle - p.aim), Math.cos(angle - p.aim)));
     if (d < range + e.r && facing < 1.05) {
       e.hp -= damage;
+      e.flash = 0.16;
       e.x += Math.cos(angle) * 18;
       e.y += Math.sin(angle) * 18;
+      for (let i = 0; i < 6; i++) state.particles.push({ x: e.x - 8 + i * 3, y: e.y - 12 + (i % 3) * 6, vx: Math.cos(angle) * (30 + i * 8), vy: -14 + i * 4, life: 0.45, kind: 'hit' });
       addFloater(state, e.x, e.y - 30, `-${damage}`, '#ffd166');
       hit = true;
     }
@@ -105,6 +107,7 @@ export function updatePlayer(state, dt, input) {
   const speed = sprinting ? 285 : 205;
   p.x += mx * speed * dt;
   p.y += my * speed * dt;
+  if (mx || my) p.walkPhase = (p.walkPhase || 0) + dt * (sprinting ? 13 : 9);
   if (mx) p.face = Math.sign(mx);
   p.aim = Math.atan2(input.mouse.worldY - p.y, input.mouse.worldX - p.x);
   collideCircle(state, p, PLAYER_RADIUS);
@@ -143,6 +146,7 @@ export function updateEnemies(state, dt) {
   }
   for (const e of state.enemies) {
     e.hitCd = Math.max(0, e.hitCd - dt);
+    e.flash = Math.max(0, (e.flash || 0) - dt);
     e.wobble += dt * 5;
     const d = distance(e, p);
     const lightSlow = state.structures.some((s) => (s.type === 'campfire' || s.type === 'torch') && distance(e, s) < (s.type === 'campfire' ? 150 : 105)) ? 0.58 : 1;
@@ -172,5 +176,10 @@ export function updateWorldTimers(state, dt) {
   if (state.rand() < dt * 8) {
     const p = state.player;
     state.particles.push({ x: p.x + (state.rand() - 0.5) * 760, y: p.y + (state.rand() - 0.5) * 460, vx: 8 + state.rand() * 18, vy: -4 - state.rand() * 10, life: 2.4, kind: daylightAt(state.timeOfDay).isNight ? 'firefly' : 'leaf' });
+  }
+  for (const s of state.structures) {
+    if (s.type === 'campfire' && state.rand() < dt * 7) {
+      state.particles.push({ x: s.x + (state.rand() - 0.5) * 14, y: s.y - 8, vx: (state.rand() - 0.5) * 10, vy: -26 - state.rand() * 18, life: 0.9, kind: 'ember' });
+    }
   }
 }

@@ -54,7 +54,9 @@ export function createWorld(seed = 7) {
 
   const decor = [];
   for (let i = 0; i < 980; i++) {
-    decor.push({ x: rand() * WORLD.width, y: rand() * WORLD.height, kind: rand() > 0.82 ? 'flower' : 'grass', s: 0.7 + rand() * 0.9, hue: rand() });
+    const roll = rand();
+    const kind = roll > 0.90 ? 'flower' : roll > 0.80 ? 'pebble' : roll > 0.62 ? 'tuft' : 'grass';
+    decor.push({ x: rand() * WORLD.width, y: rand() * WORLD.height, kind, s: 0.7 + rand() * 0.9, hue: rand() });
   }
   return { resources, decor, pond: { x: 1810, y: 430, rx: 280, ry: 160 }, spawn };
 }
